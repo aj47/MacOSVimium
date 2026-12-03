@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="128" alt="MacOSVimium icon">
+
 # MacOSVimium
 
 [![build](https://github.com/aj47/MacOSVimium/actions/workflows/build.yml/badge.svg)](https://github.com/aj47/MacOSVimium/actions/workflows/build.yml)

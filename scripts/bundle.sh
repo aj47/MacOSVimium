@@ -20,6 +20,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/macosvimium" "$APP/Contents/MacOS/MacOSVimium"
 cp scripts/Info.plist "$APP/Contents/Info.plist"
+cp scripts/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 if [[ -n "${SIGN_ID:-}" ]]; then
   codesign --force --deep --sign "$SIGN_ID" --options runtime "$APP" 2>&1 | sed 's/^/  codesign: /'
