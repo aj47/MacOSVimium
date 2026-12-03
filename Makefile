@@ -10,7 +10,7 @@ build:
 	swift build -c $(CONFIG)
 
 ## Build the .app bundle (set SIGN_ID for a signature that keeps its TCC grant)
-app:
+app: build
 	CONFIG=$(CONFIG) ./scripts/bundle.sh
 
 install: app

@@ -35,6 +35,8 @@ that tree.
   asked; MacOSVimium asks when they activate.
 - **Per-app exceptions** — skip bundle IDs you never want labels in.
 - **Menu bar and Dock** support, off by default.
+- **Launch at login** — a toggle in the menu-bar menu and in Settings, off by
+  default.
 
 ## Install
 
@@ -108,6 +110,11 @@ defaults write io.github.aj47.MacOSVimium include-menu-bar -bool true
 | `chain-clicks` | `1` | `2` turns a repeat click on the same element into a double click |
 | `disabled-bundle-ids` | `[]` | apps to ignore |
 | `show-menubar-icon` | `true` | keep the menu-bar item |
+
+**Launch at login** is not a defaults key: it registers the app with
+`SMAppService`, so the menu item, the Settings checkbox and System Settings →
+General → Login Items all show the same state, and changing it in any one of
+them is reflected in the others. It is off until you turn it on.
 
 ## How it works
 

@@ -4,6 +4,8 @@ import AppKit
 /// in `Settings`, and every key is written straight to UserDefaults.
 final class SettingsWindow {
     private var window: NSWindow?
+    private var content: SettingsContentView?
+    private var keyObserver: NSObjectProtocol?
 
     func show() {
         if window == nil {
@@ -16,9 +18,21 @@ final class SettingsWindow {
             window.title = "MacOSVimium"
             window.center()
             window.isReleasedWhenClosed = false
-            window.contentView = SettingsContentView(frame: NSRect(x: 0, y: 0, width: 480, height: 560))
+            let content = SettingsContentView(frame: NSRect(x: 0, y: 0, width: 480, height: 560))
+            window.contentView = content
+            window.setContentSize(NSSize(width: 480, height: content.fittingHeight))
+            window.center()
             self.window = window
+            self.content = content
+            // Login items can be changed in System Settings while this window
+            // is open; re-read the status whenever the window comes back.
+            keyObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main
+            ) { [weak self] _ in
+                self?.content?.refreshLaunchAtLogin()
+            }
         }
+        content?.refreshLaunchAtLogin()
         window?.makeKeyAndOrderFront(nil)
     }
 }
@@ -26,10 +40,14 @@ final class SettingsWindow {
 final class SettingsContentView: NSView {
     private let settings = Settings.shared
     private var recorder: ShortcutRecorder?
+    private var launchAtLoginBox: NSButton?
+    private let stack = NSStackView()
+
+    /// Height that shows every row, so nothing is clipped at the bottom.
+    var fittingHeight: CGFloat { stack.fittingSize.height + 40 }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 10
@@ -92,6 +110,7 @@ final class SettingsContentView: NSView {
         stack.addArrangedSubview(saveButton)
 
         stack.addArrangedSubview(divider())
+        stack.addArrangedSubview(launchAtLoginRow())
         stack.addArrangedSubview(checkbox("Show menu bar icon", settings.showMenubarIcon, #selector(toggleMenuBarIcon)))
 
         stack.addArrangedSubview(divider())
@@ -105,7 +124,30 @@ final class SettingsContentView: NSView {
 
     private var exceptionsView: NSTextView?
 
+    /// Re-read from `SMAppService`; the checkbox is never the source of truth.
+    func refreshLaunchAtLogin() {
+        guard let box = launchAtLoginBox else { return }
+        box.title = LaunchAtLogin.needsApproval ? "Launch at login (needs approval in System Settings)" : "Launch at login"
+        box.state = LaunchAtLogin.controlState
+    }
+
     // MARK: - Builders
+
+    private func launchAtLoginRow() -> NSStackView {
+        let row = NSStackView()
+        row.orientation = .horizontal
+        row.spacing = 8
+        let box = NSButton(checkboxWithTitle: "Launch at login", target: self, action: #selector(toggleLaunchAtLogin))
+        box.allowsMixedState = true
+        launchAtLoginBox = box
+        let open = NSButton(title: "Login Items…", target: self, action: #selector(openLoginItems))
+        open.controlSize = .small
+        open.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        row.addArrangedSubview(box)
+        row.addArrangedSubview(open)
+        refreshLaunchAtLogin()
+        return row
+    }
 
     private func section(_ title: String) -> NSTextField {
         let label = NSTextField(labelWithString: title.uppercased())
@@ -182,6 +224,14 @@ final class SettingsContentView: NSView {
     @objc private func toggleScrollNumbers(_ sender: NSButton) { settings.scrollShowNumbers = sender.state == .on }
     @objc private func toggleAutoDeactivate(_ sender: NSButton) { settings.autoDeactivateScrolling = sender.state == .on }
     @objc private func toggleMenuBarIcon(_ sender: NSButton) { settings.showMenubarIcon = sender.state == .on }
+
+    @objc private func toggleLaunchAtLogin(_ sender: NSButton) {
+        // Decide from the live status, not the checkbox's cycled state.
+        LaunchAtLogin.toggle()
+        refreshLaunchAtLogin()
+    }
+
+    @objc private func openLoginItems(_ sender: NSButton) { LaunchAtLogin.openSystemSettings() }
 
     @objc private func labelCharactersChanged(_ sender: NSTextField) {
         let filtered = sender.stringValue.filter { !$0.isWhitespace }

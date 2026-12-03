@@ -49,7 +49,7 @@ Verified by driving the installed app and reading its logs:
 ```bash
 swift build && swift test                 # core library + tests
 SIGN_ID="Developer ID Application: Your Name (TEAMID)" make app   # → build/MacOSVimium.app
-make install                              # → /Applications/MacOSVimium.app (re-runs make app)
+make install                              # → /Applications/MacOSVimium.app (swift build + make app)
 MACOSVIMIUM_DEBUG=1 /Applications/MacOSVimium.app/Contents/MacOS/MacOSVimium --verbose
 ```
 
@@ -98,6 +98,7 @@ Sources/MacOSVimium/
                                     click/scroll, cursor hide, Chromium AX opt-in
   HotKey.swift                      Carbon hot key wrapper + KeyCombo
   Preferences.swift, SettingsWindow.swift, Dump.swift
+  LaunchAtLogin.swift               SMAppService.mainApp wrapper (no cached state)
 ```
 
 Two facts that cost the most time and are easy to get wrong:
@@ -136,7 +137,9 @@ Two facts that cost the most time and are easy to get wrong:
 7. **Multi-display** uses one panel over the union frame; untested with mixed
    scale factors, and it may fight full-screen spaces.
 8. **Settings UI** is plain AppKit: no per-app rules (only a skip list), no theme
-   editor, no launch-at-login toggle, no sound choice.
+   editor, no sound choice. (Launch at login is done: `LaunchAtLogin.swift`,
+   `SMAppService.mainApp`, menu item + Settings checkbox, status re-read on
+   every menu open / window focus.)
 9. **Chrome-specific**: the first sweep of a cold Chromium/Electron app waits
    550 ms for the tree; if the tree is still empty the user just gets a beep.
    A retry-with-progress state would be friendlier.

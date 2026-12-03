@@ -1,11 +1,12 @@
 import AppKit
 import MacOSVimiumCore
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let overlay = Overlay()
     private lazy var clickController = ClickController(overlay: overlay)
     private lazy var scrollController = ScrollController(overlay: overlay)
     private var statusItem: NSStatusItem?
+    private var launchAtLoginItem: NSMenuItem?
     private var clickHotKey: HotKey?
     private var scrollHotKey: HotKey?
     private var settingsWindow: SettingsWindow?
@@ -119,6 +120,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsItem.target = self
         menu.addItem(settingsItem)
 
+        let launchItem = NSMenuItem(title: LaunchAtLogin.title, action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+        launchItem.target = self
+        menu.addItem(launchItem)
+        launchAtLoginItem = launchItem
+        refreshLaunchAtLoginItem()
+
         if !trusted {
             let permission = NSMenuItem(title: "Grant Accessibility Access…", action: #selector(openPermissions), keyEquivalent: "")
             permission.target = self
@@ -143,8 +150,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         quit.target = self
         menu.addItem(quit)
 
+        menu.delegate = self
         statusItem?.menu = menu
         statusItem?.isVisible = Settings.shared.showMenubarIcon
+    }
+
+    /// Login items can change in System Settings while we run, so ask
+    /// `SMAppService` each time the menu opens.
+    func menuWillOpen(_ menu: NSMenu) {
+        refreshLaunchAtLoginItem()
+    }
+
+    private func refreshLaunchAtLoginItem() {
+        launchAtLoginItem?.title = LaunchAtLogin.title
+        launchAtLoginItem?.state = LaunchAtLogin.controlState
     }
 
     private func refreshMenuState() {
@@ -225,6 +244,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindow == nil { settingsWindow = SettingsWindow() }
         NSApp.activate(ignoringOtherApps: true)
         settingsWindow?.show()
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        LaunchAtLogin.toggle()
+        refreshLaunchAtLoginItem()
     }
 
     @objc private func showAbout() {
