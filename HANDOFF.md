@@ -30,11 +30,16 @@ Verified by driving the installed app and reading its logs:
 - **Chromium/Electron**: `AXManualAccessibility` + `AXEnhancedUserInterface` are
   set when an app activates, so Chrome exposes web content and Electron apps
   (bb, Discord) expose a tree at all.
-- **Accessibility permission is granted** for `/Applications/MacOSVimium.app`
-  (signed with a Developer ID, so the grant survives rebuilds). Verified: the
-  Accessibility toggle reads `1` and `⌘⇧Space` paints labels. If a rebuild ever
-  loses the grant, `tccutil reset Accessibility io.github.aj47.MacOSVimium` and
-  relaunch to get a fresh prompt.
+- **Accessibility permission needs a re-grant (as of 2026-12-03 11:35).** The
+  install that shipped with the first version of this handoff was signed
+  ad-hoc, not with the Developer ID: `make install` re-runs `make app`, so
+  calling it without `SIGN_ID` silently re-signed ad-hoc, and the TCC row
+  for it had the toggle off. It is now reinstalled with
+  `Developer ID Application: Arash Joobandi (6K8L5F5PA8)`, the stale TCC row
+  was reset with `tccutil reset Accessibility io.github.aj47.MacOSVimium`, and
+  the app must be switched on once in System Settings → Privacy & Security →
+  Accessibility. Check with `codesign -dvvv /Applications/MacOSVimium.app`
+  (`TeamIdentifier=6K8L5F5PA8`, not `Signature=adhoc`).
 - **Unit tests**: 10 tests pass (`swift test`), covering label alphabet/deal
   order, label layout collision avoidance, fuzzy search ranking, and the
   click-session state machine.
@@ -44,7 +49,7 @@ Verified by driving the installed app and reading its logs:
 ```bash
 swift build && swift test                 # core library + tests
 SIGN_ID="Developer ID Application: Your Name (TEAMID)" make app   # → build/MacOSVimium.app
-make install                              # → /Applications/MacOSVimium.app
+make install                              # → /Applications/MacOSVimium.app (re-runs make app)
 MACOSVIMIUM_DEBUG=1 /Applications/MacOSVimium.app/Contents/MacOS/MacOSVimium --verbose
 ```
 
@@ -142,7 +147,9 @@ Two facts that cost the most time and are easy to get wrong:
 ## Constraints worth knowing
 
 - Accessibility permission is per code signature; keep `SIGN_ID` when rebuilding
-  or the grant is lost.
+  or the grant is lost. `scripts/bundle.sh` reads it from an untracked
+  `.sign-id` file when the variable is unset (this checkout has one) and prints
+  a warning when it falls back to ad-hoc.
 - Never use `AXPress` alone for clicks: it cannot express modifiers, double
   clicks or hover state. `Clicker.click` posts `CGEvent` mouse events after
   warping the cursor.
