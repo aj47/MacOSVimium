@@ -44,7 +44,8 @@ final class Settings {
         set { defaults.set(newValue, forKey: "label-characters"); changed() }
     }
 
-    var labelsOnly: Bool {
+    /// Turns off `/` search; the key name predates search being opt-in.
+    var searchDisabled: Bool {
         get { defaults.bool(forKey: "is-search-disabled") }
         set { defaults.set(newValue, forKey: "is-search-disabled"); changed() }
     }

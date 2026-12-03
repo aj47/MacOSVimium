@@ -75,7 +75,7 @@ cover the target count — with the **last** character varying fastest:
 
 Fixed width matters because it is prefix-free: while you type, every label
 either still matches or is greyed out, and no label is a prefix of another. That
-is what lets `⇧`+letters be unambiguous against plain-letter search.
+is what lets a typed label click the moment it is complete.
 
 `LabelLayout` places each pill inside the bottom edge of its element, centred,
 and pushes it below then above on collision. It returns whether a pill had to
@@ -86,8 +86,11 @@ move, which is useful when tuning the anchor rule for a role.
 `ClickSession` is a plain struct, no AppKit, so all the fiddly behaviour is
 testable:
 
-- `query` — the search text. Plain letters go here.
-- `labelPrefix` — what has been typed while `⇧` is held.
+- `isSearching` — false by default (label mode); `/` sets it, `Esc` or `⌫` on
+  an empty query clears it.
+- `query` — the search text. Plain letters go here only while searching.
+- `labelPrefix` — the label typed so far: plain letters in label mode,
+  `⇧`+letters in search.
 - `selection` — index into the currently visible targets, wrapped by
   `Tab`/`↑`/`↓`.
 - `matches` — `Search.score` ranks exact, then prefix, then substring, then
@@ -95,8 +98,8 @@ testable:
   `*` and `;` match everything.
 
 Rendering reads `visibleTargets`, which is `matches` filtered by
-`labelPrefix`. Typing a complete label clicks immediately (labels-only mode and
-`⇧`-label typing), otherwise `Return` clicks the focused target.
+`labelPrefix`. Typing a complete label clicks immediately (plain letters in
+label mode, `⇧`+letters in search); otherwise `Return` clicks the focused target.
 
 ## Clicking
 

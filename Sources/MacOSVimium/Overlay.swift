@@ -26,6 +26,7 @@ struct OverlayState {
     var dimmedLabels: Set<String> = []
     var focusedRect: CGRect?
     var query = ""
+    var placeholder = "Search for something to click…"
     var hint = ""
     var tutorText: String?
     var anchorScreen: CGRect = .zero
@@ -178,7 +179,7 @@ final class OverlayView: NSView {
 
         let text: NSAttributedString
         if state.query.isEmpty {
-            text = NSAttributedString(string: "Search for something to click…", attributes: placeholderAttributes)
+            text = NSAttributedString(string: state.placeholder, attributes: placeholderAttributes)
         } else {
             text = NSAttributedString(string: state.query, attributes: textAttributes)
         }

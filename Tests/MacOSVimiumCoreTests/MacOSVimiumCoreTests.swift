@@ -91,6 +91,29 @@ final class ClickSessionTests: XCTestCase {
         XCTAssertEqual(session.selection, 1)
     }
 
+    func testStartsInLabelModeAndSlashSearchRoundTrips() {
+        var session = makeSession()
+        XCTAssertFalse(session.isSearching)
+        session.beginSearch()
+        XCTAssertTrue(session.isSearching)
+        session.appendToQuery("sa")
+        XCTAssertEqual(session.focused?.title, "Save")
+        session.endSearch()
+        XCTAssertFalse(session.isSearching)
+        XCTAssertEqual(session.query, "")
+        XCTAssertEqual(session.visibleTargets.count, 4)
+    }
+
+    func testBackspaceOnEmptyQueryLeavesSearch() {
+        var session = makeSession()
+        session.beginSearch()
+        session.appendToQuery("s")
+        session.deleteBackward()
+        XCTAssertTrue(session.isSearching)
+        session.deleteBackward()
+        XCTAssertFalse(session.isSearching)
+    }
+
     func testWildcardMatchesEverything() {
         var session = makeSession()
         session.appendToQuery("*")

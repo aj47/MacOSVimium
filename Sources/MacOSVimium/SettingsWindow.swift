@@ -73,8 +73,8 @@ final class SettingsContentView: NSView {
 
         stack.addArrangedSubview(divider())
         stack.addArrangedSubview(section("Clicking"))
-        stack.addArrangedSubview(checkbox("Labels only (no search; type labels without Shift)", settings.labelsOnly, #selector(toggleLabelsOnly)))
-        stack.addArrangedSubview(checkbox("Hide labels until something is searched", settings.hideLabelsWhenNothingSearched, #selector(toggleHideLabels)))
+        stack.addArrangedSubview(checkbox("Turn off / search (labels only)", settings.searchDisabled, #selector(toggleLabelsOnly)))
+        stack.addArrangedSubview(checkbox("In search, hide labels until something is typed", settings.hideLabelsWhenNothingSearched, #selector(toggleHideLabels)))
         stack.addArrangedSubview(checkbox("Include menu bar items", settings.includeMenuBar, #selector(toggleMenuBar)))
         stack.addArrangedSubview(checkbox("Include Dock", settings.includeDock, #selector(toggleDock)))
         stack.addArrangedSubview(checkbox("Turn on accessibility in Chromium/Electron apps", settings.autoEnableWebApps, #selector(toggleWebApps)))
@@ -216,7 +216,7 @@ final class SettingsContentView: NSView {
         Permissions.openAccessibilitySettings()
     }
 
-    @objc private func toggleLabelsOnly(_ sender: NSButton) { settings.labelsOnly = sender.state == .on }
+    @objc private func toggleLabelsOnly(_ sender: NSButton) { settings.searchDisabled = sender.state == .on }
     @objc private func toggleHideLabels(_ sender: NSButton) { settings.hideLabelsWhenNothingSearched = sender.state == .on }
     @objc private func toggleMenuBar(_ sender: NSButton) { settings.includeMenuBar = sender.state == .on }
     @objc private func toggleDock(_ sender: NSButton) { settings.includeDock = sender.state == .on }

@@ -6,7 +6,7 @@
 
 **Vim keybindings for the whole Mac.** Press `⌘⇧Space` and every button, link,
 tab, menu item and text field in the frontmost window gets a two-letter label.
-Type the label — or type part of the element's name — and it clicks. No mouse.
+Type the label and it clicks, or press `/` and search by name. No mouse.
 
 ![MacOSVimium labels on a Finder window](docs/screenshot.png)
 
@@ -25,8 +25,9 @@ that tree.
 
 ## Features
 
-- **Click mode** — labels on everything pressable, fuzzy search by name,
-  `⇧`-typed labels, arrow-key stepping, and right / command / double clicks.
+- **Click mode** — labels on everything pressable, typed straight away like
+  Vimium; `/` for fuzzy search by name, arrow-key stepping, and right /
+  command / double clicks.
 - **Scroll mode** — outlines each scroll area and scrolls it with `h` `j` `k`
   `l`, half-page jumps, `gg`/`G`, and `1`–`9` to jump between areas.
 - **Inspector** (`⇧?`) — dumps an element's role, title, actions and geometry,
@@ -66,15 +67,16 @@ SIGN_ID="Developer ID Application: Your Name (TEAMID)" make app
 | --- | --- |
 | Activate click mode | `⌘⇧Space` |
 | Activate scroll mode | `⌘⇧J` |
-| Search | type anything |
-| Type a label | hold `⇧` and type the label (`s`, `sa`, `sd`…) |
+| Type a label | type it (`s`, `sa`, `sd`…); an exact match clicks |
+| Search by name | `/`, then type; `⇧`+letters still type labels |
+| Leave search | `Esc`, or `⌫` on an empty query |
 | Next / previous | `Tab` / `⇧Tab`, `↓` / `↑`, `⌃N` / `⌃P` |
-| Click | `Return` (or `Space` in labels-only mode) |
+| Click the focused target | `Return`, or `Space` outside search |
 | Right click | `⇧Return` |
 | Command-click (new tab) | `⌘Return` |
 | Delete a character | `⌫` |
 | Inspector | `⇧?` |
-| Exit | `Esc` |
+| Exit | `Esc` (outside search) |
 | Scroll | `h` `j` `k` `l`, `⇧` for a dash, `d`/`u` half page, `gg`/`G` ends |
 | Pick a scroll area | `Tab`, or `1`–`9` |
 
@@ -94,8 +96,8 @@ defaults write io.github.aj47.MacOSVimium include-menu-bar -bool true
 | --- | --- | --- |
 | `click-shortcut`, `scroll-shortcut` | `⌘⇧Space`, `⌘⇧J` | activation hot keys |
 | `label-characters` | `sadfjklewcmpgh` | label alphabet, home row first |
-| `is-search-disabled` | `false` | labels-only mode: type labels without `⇧`, `Space` clicks |
-| `hide-labels-when-nothing-is-searched` | `false` | keep the screen clean until you type |
+| `is-search-disabled` | `false` | turn off `/` search |
+| `hide-labels-when-nothing-is-searched` | `false` | in search, hide labels until you type |
 | `include-menu-bar`, `include-dock` | `false` | also label the menu bar and Dock |
 | `auto-enable-web-apps` | `true` | switch on Chromium/Electron accessibility |
 | `scroll-px-per-ms` | `1.0` | scroll step |
@@ -124,8 +126,8 @@ them is reflected in the others. It is off until you turn it on.
    activation action.
 2. **Paint** — one transparent panel over all displays draws a label per
    element, plus the search field. Labels are fixed-width over a 14-character
-   home-row alphabet, so they are prefix-free and `⇧`-typed labels never
-   collide with search.
+   home-row alphabet, so they are prefix-free: a full label clicks the moment
+   it is typed. Search lives behind `/`, so labels and search never collide.
 3. **Click** — hide the panel, warp the cursor, post synthetic mouse events,
    which carry modifiers, double clicks and hover state that `AXPress` cannot.
 

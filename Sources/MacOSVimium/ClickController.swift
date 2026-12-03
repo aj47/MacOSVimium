@@ -129,7 +129,13 @@ final class ClickController {
 
         switch Int(event.keyCode) {
         case kVK_Escape:
-            end()
+            if session.isSearching {
+                session.endSearch()
+                self.session = session
+                render()
+            } else {
+                end()
+            }
             return true
         case kVK_Return, kVK_ANSI_KeypadEnter:
             click(chained: true, modifiers: event.modifierFlags)
@@ -154,7 +160,7 @@ final class ClickController {
             self.session = session
             render()
             return true
-        case kVK_Space where settings.labelsOnly:
+        case kVK_Space where !session.isSearching:
             click(chained: true, modifiers: event.modifierFlags)
             return true
         default:
@@ -176,18 +182,31 @@ final class ClickController {
         }
 
         guard plain.count == 1, let character = plain.first else { return false }
+
+        // `/` starts search, like Vim. Labels are the default so a typed label
+        // never lands in the search field.
+        if !session.isSearching, typed == "/", !settings.searchDisabled {
+            session.beginSearch()
+            self.session = session
+            render()
+            return true
+        }
+
         let alphabet = Set(settings.labelCharacters)
-        let isLabelKey = alphabet.contains(character) && (shift || settings.labelsOnly)
+        let isLabelKey = alphabet.contains(character) && (shift || !session.isSearching)
 
         if isLabelKey {
             session.appendToLabel(character)
             self.session = session
             render()
-            if session.isExactLabelMatch, settings.labelsOnly || shift {
+            if session.isExactLabelMatch {
                 click(chained: true, modifiers: event.modifierFlags.subtracting(.shift))
             }
             return true
         }
+
+        // In label mode, keys outside the alphabet do nothing.
+        guard session.isSearching else { return true }
 
         if typed.count == 1 || plain.count == 1 {
             session.appendToQuery(typed.isEmpty ? plain : typed)
@@ -205,7 +224,13 @@ final class ClickController {
         var state = OverlayState()
         state.mode = .click
         state.query = session.query
-        state.hint = session.isLabelTyping ? "label \(session.labelPrefix)" : "esc to exit"
+        if session.isSearching {
+            state.placeholder = "Search for something to click…"
+            state.hint = session.isLabelTyping ? "label \(session.labelPrefix)" : "⇧ for labels · esc back to labels"
+        } else {
+            state.placeholder = Settings.shared.searchDisabled ? "Type a label…" : "Type a label, or / to search…"
+            state.hint = session.isLabelTyping ? "label \(session.labelPrefix)" : "esc to exit"
+        }
 
         let labelerStyle = overlay.style
         let layout = LabelLayout(
@@ -216,7 +241,7 @@ final class ClickController {
 
         let candidates = session.targets.filter { target in
             if session.query.isEmpty || ClickSession.wildcardQueries.contains(Search.normalize(session.query)) {
-                return !Settings.shared.hideLabelsWhenNothingSearched
+                return !(session.isSearching && Settings.shared.hideLabelsWhenNothingSearched)
             }
             return Search.score(query: Search.normalize(session.query), target: target) != nil
         }

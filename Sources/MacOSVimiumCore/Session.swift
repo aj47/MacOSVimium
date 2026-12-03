@@ -9,6 +9,9 @@ public struct ClickSession {
     public private(set) var query = ""
     public private(set) var labelPrefix = ""
     public private(set) var selection = 0
+    /// Label mode is the default: letters type labels. `/` switches to search,
+    /// where letters type the query and `⇧`+letters still type labels.
+    public private(set) var isSearching = false
 
     /// Queries that mean "show me everything", for when you just want to look.
     public static let wildcardQueries: Set<String> = ["*", ";"]
@@ -70,7 +73,23 @@ public struct ClickSession {
             labelPrefix.removeLast()
         } else if !query.isEmpty {
             query.removeLast()
+        } else if isSearching {
+            isSearching = false
         }
+        selection = 0
+    }
+
+    public mutating func beginSearch() {
+        isSearching = true
+        labelPrefix = ""
+        selection = 0
+    }
+
+    /// Leave search and go back to label mode with every label showing.
+    public mutating func endSearch() {
+        isSearching = false
+        query = ""
+        labelPrefix = ""
         selection = 0
     }
 
